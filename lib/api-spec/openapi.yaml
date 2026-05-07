@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: RetinaScreen API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: analyses
+    description: Retinal analysis operations
+  - name: dashboard
+    description: Dashboard analytics operations
+  - name: users
+    description: User profile operations
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,302 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Sign out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/profile:
+    put:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analyses:
+    get:
+      operationId: listAnalyses
+      tags: [analyses]
+      summary: List all analyses for current user
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysesList"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      operationId: createAnalysis
+      tags: [analyses]
+      summary: Submit a new retinal analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnalysisBody"
+      responses:
+        "201":
+          description: Analysis created and processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [analyses]
+      summary: Get a specific analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteAnalysis
+      tags: [analyses]
+      summary: Delete an analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /analyses/{id}/report:
+    get:
+      operationId: getAnalysisReport
+      tags: [analyses]
+      summary: Get PDF report data for an analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportData"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/trend:
+    get:
+      operationId: getDashboardTrend
+      tags: [dashboard]
+      summary: Get weekly trend data for charts
+      responses:
+        "200":
+          description: Trend data points
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrendData"
+
+  /dashboard/risk-distribution:
+    get:
+      operationId: getRiskDistribution
+      tags: [dashboard]
+      summary: Get risk level distribution for pie chart
+      responses:
+        "200":
+          description: Risk distribution counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskDistribution"
+
+  /dashboard/recent:
+    get:
+      operationId: getRecentAnalyses
+      tags: [dashboard]
+      summary: Get the 5 most recent analyses
+      responses:
+        "200":
+          description: Recent analyses list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Analysis"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +339,319 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+        specialty:
+          type: string
+      required:
+        - email
+        - password
+        - name
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        specialty:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - createdAt
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        specialty:
+          type: string
+
+    CreateAnalysisBody:
+      type: object
+      properties:
+        patientName:
+          type: string
+        patientAge:
+          type: integer
+          minimum: 0
+          maximum: 120
+        patientGender:
+          type: string
+          enum: [male, female, other]
+        previousReportDetails:
+          type: string
+          nullable: true
+        imageData:
+          type: string
+          description: Base64-encoded retinal fundus image
+        imageFileName:
+          type: string
+      required:
+        - patientName
+        - patientAge
+        - patientGender
+        - imageData
+        - imageFileName
+
+    Analysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientName:
+          type: string
+        patientAge:
+          type: integer
+        patientGender:
+          type: string
+        previousReportDetails:
+          type: string
+          nullable: true
+        imageFileName:
+          type: string
+        imageData:
+          type: string
+          description: Base64 image data
+        classification:
+          type: string
+          enum: [anemic, non_anemic]
+        confidenceScore:
+          type: number
+          format: float
+          description: 0.0 to 1.0
+        riskLevel:
+          type: string
+          enum: [high, moderate, low, safe]
+        hemoglobinEstimate:
+          type: number
+          format: float
+          nullable: true
+        gradcamData:
+          type: string
+          nullable: true
+          description: Base64 Grad-CAM heatmap overlay image
+        branchScores:
+          $ref: "#/components/schemas/BranchScores"
+        recommendations:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        userId:
+          type: integer
+      required:
+        - id
+        - patientName
+        - patientAge
+        - patientGender
+        - imageFileName
+        - imageData
+        - classification
+        - confidenceScore
+        - riskLevel
+        - recommendations
+        - createdAt
+        - userId
+
+    BranchScores:
+      type: object
+      description: OMBCNN parallel branch feature scores
+      properties:
+        vascularBranch:
+          type: number
+          format: float
+        opticDiscBranch:
+          type: number
+          format: float
+        textureBranch:
+          type: number
+          format: float
+        colorBranch:
+          type: number
+          format: float
+      required:
+        - vascularBranch
+        - opticDiscBranch
+        - textureBranch
+        - colorBranch
+
+    AnalysesList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Analysis"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    DashboardStats:
+      type: object
+      properties:
+        totalAnalyses:
+          type: integer
+        highRiskCases:
+          type: integer
+        lowRiskCases:
+          type: integer
+        averageProbabilityScore:
+          type: number
+          format: float
+        anemicCount:
+          type: integer
+        nonAnemicCount:
+          type: integer
+        thisWeekCount:
+          type: integer
+      required:
+        - totalAnalyses
+        - highRiskCases
+        - lowRiskCases
+        - averageProbabilityScore
+        - anemicCount
+        - nonAnemicCount
+        - thisWeekCount
+
+    TrendDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        totalAnalyses:
+          type: integer
+        anemicCount:
+          type: integer
+        nonAnemicCount:
+          type: integer
+      required:
+        - date
+        - totalAnalyses
+        - anemicCount
+        - nonAnemicCount
+
+    TrendData:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendDataPoint"
+      required:
+        - points
+
+    RiskDistributionItem:
+      type: object
+      properties:
+        riskLevel:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+          format: float
+      required:
+        - riskLevel
+        - count
+        - percentage
+
+    RiskDistribution:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskDistributionItem"
+      required:
+        - items
+
+    ReportData:
+      type: object
+      properties:
+        analysis:
+          $ref: "#/components/schemas/Analysis"
+        generatedAt:
+          type: string
+          format: date-time
+        doctorName:
+          type: string
+        reportId:
+          type: string
+      required:
+        - analysis
+        - generatedAt
+        - doctorName
+        - reportId
