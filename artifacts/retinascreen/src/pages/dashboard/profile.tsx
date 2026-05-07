@@ -8,6 +8,7 @@ import { User as UserIcon, Mail, Shield, Save, Loader2 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -83,7 +84,7 @@ export default function DashboardProfile() {
               <form onSubmit={form.handleSubmit(onSubmit)}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <FormLabel>Email Address</FormLabel>
+                    <Label>Email Address</Label>
                     <div className="flex">
                       <div className="bg-slate-100 border border-r-0 border-input rounded-l-md px-3 flex items-center justify-center text-slate-500">
                         <Mail className="h-4 w-4" />
