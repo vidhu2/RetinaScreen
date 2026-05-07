@@ -10,7 +10,7 @@ export function Sidebar() {
   const logoutMutation = useLogout();
 
   const handleLogout = () => {
-    logoutMutation.mutate({}, {
+    logoutMutation.mutate(undefined as unknown as void, {
       onSuccess: () => {
         logout();
       },
